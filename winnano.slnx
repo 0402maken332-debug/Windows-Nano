@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="winnano/winnano.vcxproj" Id="33fc6213-5764-446e-a7e4-fcc4de604496" />
+</Solution>
