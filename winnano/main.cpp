@@ -6,6 +6,7 @@
 HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
 HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
 SHORT x = 0, y = 0;
+SHORT top = 0;
 std::vector<std::wstring> files;
 CONSOLE_SCREEN_BUFFER_INFO csbi;
 void printhelpcom() {
@@ -27,18 +28,21 @@ void loadfile(const std::string& s) {
 void render() {
 	DWORD n;
 	GetConsoleScreenBufferInfo(hOut, &csbi);
-	SHORT width = csbi.dwSize.X;
-	DWORD cycle = (files.size() < csbi.srWindow.Bottom) ? files.size() : csbi.srWindow.Bottom-2;
-	for (SHORT i = csbi.srWindow.Top; i < cycle; ++i) {
-		std::wstring line = files[i];
-		if ((SHORT)line.size() < width) {
-			line.append(width - line.size(), L' '); // Добиваем строку пробелами до конца экрана
-		}
-		WriteConsoleOutputCharacterW(hOut, line.c_str(), width, { 0, i }, &n);
+	SHORT w = csbi.srWindow.Right - csbi.srWindow.Left + 1;   // ширина ОКНА, а не буфера
+	SHORT h = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+
+	// подкручиваем окно так, чтобы курсор был виден
+	if (y < top)      top = y;
+	if (y >= top + h) top = y - h + 1;
+
+	for (SHORT row = 0; row < h; ++row) {
+		SHORT idx = top + row;
+		std::wstring line = idx < files.size() ? files[idx] : L"";
+		line.resize(w, L' ');     // и добивает пробелами, и обрезает длинные строки
+		WriteConsoleOutputCharacterW(hOut, line.c_str(), w,
+			{ 0, (SHORT)(csbi.srWindow.Top + row) }, &n);
 	}
-	// Затираем строку ниже последней (нужно после Backspace, когда строк стало меньше)
-	std::wstring emptyLine(width, L' ');
-	WriteConsoleOutputCharacterW(hOut, emptyLine.c_str(), width, { 0, (SHORT)files.size() }, &n);
+	SetConsoleCursorPosition(hOut, { x, (SHORT)(csbi.srWindow.Top + y - top) });
 }
 
 void savefile(const std::string& s) {
