@@ -1,1 +1,2 @@
-# winnano
+# Winnano - GNU Nano for windows
+- Some time ago i download one linux distibution in wsl, and try to do some settings, and see that there u have terminal text editor for u files, so i starting creating my analog for Win. I have some knowledge in C++ and sometimes use AI for help and educate me in windows.h
